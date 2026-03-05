@@ -1,0 +1,21 @@
+server:
+  port: 8081
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: webui-client
+            client-secret: secret
+            scope: openid, profile, email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            authorization-uri: http://localhost:8080/realms/myrealm/protocol/openid-connect/auth
+            token-uri: http://keycloak:8080/realms/myrealm/protocol/openid-connect/token
+            jwk-set-uri: http://keycloak:8080/realms/myrealm/protocol/openid-connect/certs
+            user-info-uri: http://keycloak:8080/realms/myrealm/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username

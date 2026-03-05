@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>WebUI - Channel Access PoC</title>
+</head>
+<body>
+    <h1>Channel Access PoC - WebUI</h1>
+
+    <p>Logged in as: <strong th:text="${username}">username</strong></p>
+
+    <p th:if="${email != null}">Email: <span th:text="${email}">email</span></p>
+
+    <p>Authorities: <span th:text="${roles}">roles</span></p>
+
+    <h2>Resource Access (JWT Claim)</h2>
+    <pre th:text="${resourceAccess}">resource_access JSON</pre>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>

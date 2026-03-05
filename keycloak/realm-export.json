@@ -1,0 +1,307 @@
+{
+  "realm": "myrealm",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
+  "attributes": {
+    "userProfileEnabled": "true"
+  },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": ["{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"unmanagedAttributePolicy\":\"ENABLED\"}"]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "webui-client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8081/*"],
+      "webOrigins": ["http://localhost:8081"],
+      "authenticationFlowBindingOverrides": {
+        "browser": "e1000001-0000-0000-0000-000000000001"
+      },
+      "defaultClientScopes": ["openid", "web-origins", "acr", "profile", "email", "roles", "basic"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "api-client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "authenticationFlowBindingOverrides": {
+        "direct_grant": "e2000001-0000-0000-0000-000000000001"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic"],
+      "optionalClientScopes": []
+    }
+  ],
+  "roles": {
+    "client": {
+      "webui-client": [
+        {
+          "name": "channel-access",
+          "composite": false,
+          "clientRole": true
+        }
+      ],
+      "api-client": [
+        {
+          "name": "channel-access",
+          "composite": false,
+          "clientRole": true
+        }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "webui-user",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "webui-client": ["channel-access"]
+      }
+    },
+    {
+      "username": "api-user",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "api-client": ["channel-access"]
+      }
+    },
+    {
+      "username": "both-user",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "webui-client": ["channel-access"],
+        "api-client": ["channel-access"]
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "id": "e1000001-0000-0000-0000-000000000001",
+      "alias": "channel-webui-browser-flow",
+      "description": "Browser flow with channel access check for webui-client",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "requirement": "REQUIRED",
+          "flowAlias": "Authentication",
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "priority": 10
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "flowAlias": "Deny If No Channel Access - webui",
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "id": "e1000002-0000-0000-0000-000000000001",
+      "alias": "Authentication",
+      "description": "Authentication wrapper sub-flow",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "requirement": "ALTERNATIVE",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 20
+        },
+        {
+          "requirement": "ALTERNATIVE",
+          "flowAlias": "channel-webui-browser-forms",
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "priority": 30
+        }
+      ]
+    },
+    {
+      "id": "e1000003-0000-0000-0000-000000000001",
+      "alias": "channel-webui-browser-forms",
+      "description": "Username/password form with optional OTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "OPTIONAL",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "id": "e1000004-0000-0000-0000-000000000001",
+      "alias": "Deny If No Channel Access - webui",
+      "description": "Conditional check for webui-client channel-access role",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "Check webui channel-access role",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorConfig": "Deny webui channel access",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "id": "e2000001-0000-0000-0000-000000000001",
+      "alias": "channel-api-direct-grant-flow",
+      "description": "Direct grant flow with channel access check for api-client",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "direct-grant-validate-username",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "authenticator": "direct-grant-validate-password",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 20
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "flowAlias": "Deny If No Channel Access - api",
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "priority": 30
+        }
+      ]
+    },
+    {
+      "id": "e2000002-0000-0000-0000-000000000001",
+      "alias": "Deny If No Channel Access - api",
+      "description": "Conditional check for api-client channel-access role",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "Check api channel-access role",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 10
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorConfig": "Deny api channel access",
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "priority": 20
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "Check webui channel-access role",
+      "config": {
+        "condUserRole": "webui-client.channel-access",
+        "negate": "true"
+      }
+    },
+    {
+      "alias": "Deny webui channel access",
+      "config": {
+        "denyErrorMessage": "You are not permitted to access this channel"
+      }
+    },
+    {
+      "alias": "Check api channel-access role",
+      "config": {
+        "condUserRole": "api-client.channel-access",
+        "negate": "true"
+      }
+    },
+    {
+      "alias": "Deny api channel access",
+      "config": {
+        "denyErrorMessage": "You are not permitted to access this channel"
+      }
+    }
+  ]
+}
